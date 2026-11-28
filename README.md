@@ -1,58 +1,82 @@
 # ChargeDock
 
-## Русский
+ChargeDock показывает заряд Logitech G435 и Logitech G PRO X SUPERLIGHT в системном трее Windows 11.
 
-ChargeDock — приложение для Windows 11, которое показывает заряд Logitech G435 и Logitech G PRO X SUPERLIGHT в системном трее.
+![Главное окно ChargeDock](docs/main-window.svg)
 
-Возможности:
+## Возможности
 
-- отдельные иконки мыши и наушников в трее;
+- иконки мыши и наушников в системном трее;
 - обновление заряда каждую секунду;
-- всплывающие карточки с зарядом и прогнозом времени работы;
-- сглаживание скачков показаний;
-- история заряда в `data/charge-history.csv`;
-- исключение пауз, когда компьютер был выключен;
-- включение и отключение автозапуска из настроек;
-- запуск вместе с Windows в скрытом режиме, только с иконками в трее;
+- всплывающая карточка с процентом и прогнозом времени работы;
+- сглаживание нестабильных показаний;
+- сохранение истории заряда;
+- исключение периодов, когда компьютер был выключен;
+- автозапуск только иконок в трее;
 - минималистичный тёмный интерфейс.
 
-Поддерживаемые устройства:
+## Установка
+
+### Вариант для готовой сборки
+
+1. Скачайте архив сборки из раздела файлов репозитория.
+2. Распакуйте его в постоянную папку, например `D:\Apps\ChargeDock`.
+3. Запустите `HeadsetMouseBattery.exe`.
+4. Разрешите приложению работать в системном трее, если Windows покажет уведомление.
+5. Откройте шестерёнку и включите «Запускать ChargeDock с Windows», если нужен автозапуск.
+
+После включения автозапуска при следующем входе в Windows будет запущен только фоновый процесс с иконками трея. Основное окно автоматически не открывается.
+
+### Если Windows блокирует запуск
+
+Откройте свойства EXE, установите флажок «Разблокировать», нажмите «Применить», затем запустите файл снова. Не перемещайте EXE отдельно от папки с файлами приложения.
+
+## Использование
+
+![Настройки ChargeDock](docs/settings-window.svg)
+
+1. Найдите иконки наушников и мыши справа в системном трее Windows.
+2. Наведите курсор на нужную иконку, чтобы открыть фиксированную карточку устройства.
+3. В карточке отображаются заряд, статус зарядки и расчётное оставшееся время.
+4. Дважды щёлкните значок ChargeDock, чтобы открыть основное окно.
+5. Нажмите шестерёнку для настроек.
+6. Переключатели «Показывать наушники» и «Показывать мышь» управляют видимостью иконок.
+7. Заряд обновляется автоматически каждую секунду.
+
+## Статистика
+
+История сохраняется локально в `data/charge-history.csv`. Приложение не использует сеть для чтения заряда.
+
+Расчёт времени работы использует только реальные интервалы между измерениями. Паузы более 10 минут пропускаются. Скачок заряда вверх считается зарядкой и не используется как разряд.
+
+## Поддерживаемые устройства
 
 - Logitech G435 через LIGHTSPEED-приёмник `046D:0ADF`;
 - Logitech G PRO X SUPERLIGHT через LIGHTSPEED-приёмник и USB.
 
-Приложение работает локально и не использует сеть для чтения заряда.
+## Сборка из исходников
+
+Требуется .NET SDK 10 и Windows 11:
+
+```powershell
+dotnet publish .\source\HeadsetMouseBattery.csproj -c Release -r win-x64 --self-contained false -o .\publish
+```
+
+Запускаемый файл появится в папке `publish`.
+
+## Структура проекта
+
+- `source/` — исходный код C# WPF;
+- `assets/` — иконки приложения и устройств;
+- `data/` — локальная история заряда;
+- `docs/` — инструкция и изображения интерфейса.
 
 ## English
 
-ChargeDock is a Windows 11 application that displays battery levels for Logitech G435 and Logitech G PRO X SUPERLIGHT in the system tray.
+ChargeDock monitors Logitech G435 and Logitech G PRO X SUPERLIGHT battery levels in the Windows 11 system tray.
 
-Features:
+See the installation and usage guide in [docs/INSTALL.md](docs/INSTALL.md).
 
-- separate mouse and headset tray icons;
-- battery polling every second;
-- popup cards with battery level and estimated remaining time;
-- smoothing for unstable readings;
-- persistent history in `data/charge-history.csv`;
-- inactive periods while the computer is off are excluded;
-- startup can be enabled or disabled in settings;
-- Windows startup runs silently with tray icons only;
-- minimal dark interface.
+## Лицензия
 
-Supported devices:
-
-- Logitech G435 through LIGHTSPEED receiver `046D:0ADF`;
-- Logitech G PRO X SUPERLIGHT through its LIGHTSPEED receiver and USB.
-
-The application works locally and does not use network access to read battery data.
-
-## Project layout
-
-- `source/` — C# WPF source code;
-- `assets/` — application and device icons;
-- `data/` — local battery history;
-- `HeadsetMouseBattery.exe` — published Windows build.
-
-## License
-
-Private project. Add a license before public redistribution.
+Проект предназначен для личного использования.
