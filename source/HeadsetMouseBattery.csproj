@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>chargedock.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <Version>1.0.55</Version>
+    <AssemblyVersion>1.0.55.0</AssemblyVersion>
+    <FileVersion>1.0.55.0</FileVersion>
+  </PropertyGroup>
+  <ItemGroup><PackageReference Include="HidSharp" Version="2.1.0" /></ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\assets\mouse-icon.png" Link="assets\mouse-icon.png" />
+    <Resource Include="..\assets\headphones-icon.png" Link="assets\headphones-icon.png" />
+    <Content Include="..\assets\mouse-tray.png" Link="assets\mouse-tray.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\assets\headphones-tray.png" Link="assets\headphones-tray.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+
