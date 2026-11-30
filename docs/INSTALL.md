@@ -1,42 +1,25 @@
-# Инструкция ChargeDock
+# Установка и использование / Installation and use
 
-## Запуск
+Русская инструкция в обычном текстовом формате доступна в [INSTALL.txt](../INSTALL.txt).
 
-1. Скачайте репозиторий через кнопку `Code` → `Download ZIP`.
-2. Распакуйте его в отдельную папку.
-3. Установите .NET SDK 10 для Windows.
-4. Откройте PowerShell в папке репозитория.
-5. Выполните `dotnet publish .\\source\\HeadsetMouseBattery.csproj -c Release -r win-x64 --self-contained false -o .\\publish`.
-6. Запустите `publish\\HeadsetMouseBattery.exe`.
-7. Откройте настройки через шестерёнку и включите автозапуск при необходимости.
+## Сборка вручную / Manual build
 
-Приложение работает в фоне. Основное окно при автозапуске не открывается.
+На Windows 11 x64 установите .NET SDK 10 и выполните команду в корне распакованного проекта.
 
-## Первый запуск
+On Windows 11 x64, install the .NET 10 SDK and run this command from the extracted project directory.
 
-Подключите LIGHTSPEED-приёмники мыши и наушников до запуска приложения. После запуска подождите несколько секунд, пока появятся иконки устройств.
+```powershell
+dotnet publish .\source\HeadsetMouseBattery.csproj -c Release -r win-x64 --self-contained false -o .\publish
+```
 
-Поддерживаются Logitech G435 и Logitech G PRO X SUPERLIGHT.
+Запустите `publish\HeadsetMouseBattery.exe`. Чтобы одновременно создать ярлык, используйте `Install-ChargeDock.bat`.
 
-## Работа в трее
+Run `publish\HeadsetMouseBattery.exe`. To build and create a desktop shortcut in one step, run `Install-ChargeDock.bat`.
 
-- наведите курсор на иконку, чтобы увидеть карточку устройства;
-- карточка показывает процент, состояние зарядки и примерное оставшееся время;
-- дважды щёлкните значок ChargeDock, чтобы открыть окно;
-- настройки доступны через шестерёнку.
+## Tray and troubleshooting
 
-## Настройки
+Check the Windows tray overflow if the tray icons are hidden. Hover over either icon for its battery card. The window close button hides the main window. To restart the background process, right-click either device icon and select «Критический перезапуск значков».
 
-![Настройки](settings-window.svg)
+If readings are missing, check that the receiver is plugged in and the device is powered on. The G435 percentage is estimated from voltage. The time range may be unavailable until there are enough reliable discharge readings.
 
-Переключатели позволяют отдельно показывать и скрывать иконки наушников и мыши. Заряд обновляется автоматически каждую секунду.
-
-## История и прогноз
-
-История сохраняется в `data/charge-history.csv`. Приложение игнорирует длинные паузы, когда компьютер выключен, и не записывает период зарядки как разряд.
-
-После первого запуска приложению нужно накопить статистику, чтобы прогноз стал точнее.
-
-## Удаление
-
-Закройте ChargeDock через пункт «Выход» в контекстном меню значка, удалите папку приложения и отключите автозапуск в настройках перед удалением.
+To uninstall, turn off startup in Settings, choose «Выход» in the tray menu and remove the extracted application folder. Back up the `data` folder next to the executable if you want to keep history and logs.

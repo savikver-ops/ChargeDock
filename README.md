@@ -1,76 +1,40 @@
 # ChargeDock 1.0.78
 
-ChargeDock показывает заряд Logitech G435 и Logitech G PRO X SUPERLIGHT в системном трее Windows 11.
+ChargeDock показывает заряд **Logitech G435** и **Logitech G PRO X SUPERLIGHT** в системном трее Windows 11.
 
-![Главное окно ChargeDock](docs/main-window.svg)
+![Главное окно ChargeDock 1.0.78](docs/main-window.png)
 
 ## Возможности
 
-- иконки мыши и наушников в системном трее;
-- опрос планируется каждую секунду, новые показания появляются после ответа устройства;
-- всплывающая карточка с процентом и прогнозом времени работы;
-- сглаживание нестабильных показаний;
-- сохранение истории заряда;
-- исключение периодов, когда компьютер был выключен;
-- автозапуск только иконок в трее;
-- минималистичный тёмный интерфейс.
+- Два значка устройств в трее с независимыми переключателями видимости.
+- Карточка при наведении показывает заряд, состояние зарядки и примерный диапазон оставшегося времени. В настройках можно выбрать один из четырёх вариантов шкалы и посмотреть его пример.
+- Ярлык открывает главное окно. Крестик скрывает окно, а мониторинг продолжается в трее. Автозапуск Windows работает в фоне.
+- В меню значка доступны полный перезапуск ChargeDock и выход.
+- В настройках есть статистика для каждого устройства, отдельный сброс с подтверждением и ручная очистка истории старше 30 дней.
 
-## Текстовые инструкции
-
-Для Windows добавлены файлы `README.txt` и `INSTALL.txt`. Они открываются обычным Блокнотом.
+![Настройки ChargeDock 1.0.78](docs/settings-window.png)
 
 ## Установка
 
-1. Скачайте репозиторий через **Code → Download ZIP** и распакуйте архив.
-2. Установите .NET SDK 10 для Windows x64.
-3. Запустите **Install-ChargeDock.bat**. Он соберёт приложение в папку `publish`, создаст ярлык на рабочем столе и откроет ChargeDock.
+1. Скачайте проект через **Code → Download ZIP** и распакуйте в постоянную папку.
+2. Установите [.NET SDK 10 для Windows x64](https://dotnet.microsoft.com/download/dotnet/10.0).
+3. Запустите **Install-ChargeDock.bat**. Он соберёт приложение в папку `publish`, создаст ярлык на рабочем столе и откроет окно.
 
+Подробные шаги и устранение неполадок есть в [инструкции](docs/INSTALL.md) и в текстовом файле [INSTALL.txt](INSTALL.txt).
 
-## Использование
+## Что изменилось в 1.0.78
 
-![Настройки ChargeDock](docs/settings-window.svg)
+G435 через приёмник LIGHTSPEED `046D:0ADF` сообщает напряжение, из которого ChargeDock оценивает процент. Для прогноза приоритет имеют подходящие измерения за последние 90 минут. При нехватке свежих данных используются участки до 12 часов. Для мыши используется до 72 часов наблюдений. Длительные паузы исключаются. Опрос планируется раз в секунду, а новые показания появляются после ответа устройства.
 
-1. Найдите иконки наушников и мыши справа в системном трее Windows.
-2. Наведите курсор на нужную иконку, чтобы открыть фиксированную карточку устройства.
-3. В карточке отображаются заряд, статус зарядки и расчётное оставшееся время.
-4. Откройте главное окно ярлыком ChargeDock на рабочем столе.
-5. Нажмите шестерёнку для настроек.
-6. Переключатели «Показывать наушники» и «Показывать мышь» управляют видимостью иконок.
-7. Для фонового перезапуска щёлкните правой кнопкой по значку устройства и выберите «Критический перезапуск значков».
-
-## Статистика
-
-История сохраняется локально в `data/charge-history.csv`. Приложение не использует сеть для чтения заряда.
-
-G435 использует прежде всего последние 90 минут измерений, а при нехватке данных — до 12 часов. Для мыши используется до 72 часов. Перерывы свыше двух минут исключаются. Трей показывает диапазон оставшегося времени. Подробные журналы остаются в локальной папке data/telemetry.
-
-## Поддерживаемые устройства
-
-- Logitech G435 через LIGHTSPEED-приёмник `046D:0ADF`;
-- Logitech G PRO X SUPERLIGHT через LIGHTSPEED-приёмник и USB.
-
-## Сборка из исходников
-
-Требуется .NET SDK 10 и Windows 11:
-
-```powershell
-dotnet publish .\source\HeadsetMouseBattery.csproj -c Release -r win-x64 --self-contained false -o .\publish
-```
-
-Запускаемый файл появится в папке `publish`.
-
-## Структура проекта
-
-- `source/` — исходный код C# WPF;
-- `assets/` — иконки приложения и устройств;
-- `data/` — локальная история заряда;
-- `docs/` — инструкция и изображения интерфейса.
+История и подробные журналы остаются локально в папке `data` рядом с приложением. Автоматического удаления нет.
 
 ## English
 
-ChargeDock monitors Logitech G435 and Logitech G PRO X SUPERLIGHT battery levels in the Windows 11 system tray.
+ChargeDock monitors **Logitech G435** (LIGHTSPEED receiver `046D:0ADF`) and **Logitech G PRO X SUPERLIGHT** on Windows 11. Hover over either tray icon for battery level, charging status and an estimated time range. Settings provide separate tray controls, background startup, four scale previews and per-device history management.
 
-See the installation and usage guide in [docs/INSTALL.md](docs/INSTALL.md).
+Version 1.0.78 prioritizes the last 90 minutes of suitable G435 readings and falls back to up to 12 hours. The mouse estimate uses up to 72 hours of observations. Long gaps are excluded, and history stays local.
+
+Download and extract the source ZIP, install the .NET 10 SDK for Windows x64, then run **Install-ChargeDock.bat**. See the [installation and troubleshooting guide](docs/INSTALL.md).
 
 ## Лицензия
 
