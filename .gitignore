@@ -1,0 +1,6 @@
+/data/
+/publish/
+/source/bin/
+/source/obj/
+*.user
+*.pdb

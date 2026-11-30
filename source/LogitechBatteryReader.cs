@@ -67,14 +67,16 @@ internal static class LogitechBatteryReader
         Array.Copy(parameters, 0, request, 4, Math.Min(parameters.Length, request.Length - 4));
         try
         {
+            Log($"tx={Hex(request)}");
             writeStream.Write(request);
             var reply = new byte[Math.Max(20, readStream.Device.GetMaxInputReportLength())];
             var count = readStream.Read(reply);
-            return reply.Take(count).ToArray();
+            var result = reply.Take(count).ToArray();
+            Log($"rx={Hex(result)}");
+            return result;
         }
-        catch { return null; }
+        catch (Exception ex) { Log($"send failed: {ex.GetType().Name}: {ex.Message}"); return null; }
     }
-    private static void Log(string text) { try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "BatteryHub.log"), $"{DateTime.Now:O} {text}{Environment.NewLine}"); } catch { } }
+    private static void Log(string text) => TelemetryLog.Write("Mouse", text);
     private static string Hex(byte[]? data) => data is null ? "null" : Convert.ToHexString(data);
 }
-

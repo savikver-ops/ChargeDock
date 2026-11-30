@@ -4,4 +4,3 @@
     <Style x:Key="AccentButton" TargetType="Button"><Setter Property="Background" Value="#5B6CFF"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
   </Application.Resources>
 </Application>
-
