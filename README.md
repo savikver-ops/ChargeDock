@@ -10,6 +10,12 @@ ChargeDock показывает заряд **Logitech G435** и **Logitech G PRO
 
 Распакуйте ZIP целиком и запустите `HeadsetMouseBattery.exe`. .NET включён в сборку. При первом запуске в новой папке история начнёт собираться с нуля. Для обновления выйдите из ChargeDock через меню трея и распакуйте архив поверх файлов в папке, где лежит старый EXE. Сохраните папку `data`, чтобы перенести историю и настройки, которые хранятся в ней.
 
+## Тестовая сборка 1.0.80 для G435 с приёмником 0ACB
+
+**[Скачать тестовую сборку для Windows 11 x64](https://github.com/savikver-ops/ChargeDock/raw/refs/heads/main/downloads/ChargeDock-1.0.80-Test-Windows-x64.zip)**
+
+Выйдите из старой версии через меню трея, распакуйте архив в отдельную папку и запустите `HeadsetMouseBattery.exe`. Тестовая версия сама определяет USB-приёмник G435. На `046D:0ADF` заряд читается автоматически. На `046D:0ACB` откройте настройки и нажмите **«Проверить заряд G435 (0ACB)»**. Проверка может кратковременно прервать звук и работу микрофона. После неё появится примерный процент и время ручного замера. Проверка на реальном `0ACB` ещё нужна.
+
 ## Возможности
 
 - Два значка устройств в трее с независимыми переключателями видимости.
@@ -22,7 +28,7 @@ ChargeDock показывает заряд **Logitech G435** и **Logitech G PRO
 
 ## Сборка из исходников
 
-1. Скачайте проект через **Code → Download ZIP** и распакуйте в постоянную папку.
+1. Скачайте текущие исходники тестовой версии 1.0.80 через **Code → Download ZIP** и распакуйте в постоянную папку.
 2. Установите [.NET SDK 10 для Windows x64](https://dotnet.microsoft.com/download/dotnet/10.0).
 3. Запустите **Install-ChargeDock.bat**. Он соберёт приложение в папку `publish`, создаст ярлык на рабочем столе и откроет окно.
 
@@ -39,6 +45,8 @@ G435 через приёмник LIGHTSPEED `046D:0ADF` сообщает нап�
 История и подробные журналы остаются локально в папке `data` рядом с приложением. Автоматического удаления нет.
 
 ## English
+
+The 1.0.80 test build detects both G435 receivers. The 0ADF receiver is read automatically. The 0ACB receiver uses a manual check in Settings because reading may briefly interrupt audio and the microphone. Hardware verification on 0ACB is pending.
 
 ChargeDock monitors **Logitech G435** (LIGHTSPEED receiver `046D:0ADF`) and **Logitech G PRO X SUPERLIGHT** on Windows 11. Hover over either tray icon for battery level, charging status and an estimated time range. Settings provide separate tray controls, background startup, four scale previews and per-device history management.
 

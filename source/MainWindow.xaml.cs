@@ -26,6 +26,10 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<DeviceBattery> batteries = new();
     private readonly SemaphoreSlim refreshLock = new(1, 1);
     private DeviceBattery? lastHeadphones;
+    private DeviceBattery? manualHeadphones;
+    private DateTime? manualHeadphonesAt;
+    private bool checkingManualHeadphones;
+    private bool acbReceiverDetected;
     private DeviceBattery? lastMouse;
     private bool headphonesCharging;
     private DateTime? lastFreshHeadphonesAt;
@@ -78,8 +82,9 @@ public partial class MainWindow : Window
         headphonesTrayToggle.CheckedChanged += (_, _) => headphonesTray.Visible = headphonesTrayToggle.Checked;
         menu.Items.Add(headphonesTrayToggle);
         menu.Items.Add("Обновить", null, async (_, _) => await RefreshAsync());
-        menu.Items.Add("Критический перезапуск значков", null, (_, _) => App.RestartInTray());
-        menu.Items.Add("Выход", null, (_, _) => System.Windows.Application.Current.Shutdown());
+        var restartItem = menu.Items.Add("Критический перезапуск значков", null, (_, _) => App.RestartInTray());
+        var exitItem = menu.Items.Add("Выход", null, (_, _) => System.Windows.Application.Current.Shutdown());
+        menu.Opening += (_, _) => restartItem.Enabled = exitItem.Enabled = !checkingManualHeadphones;
         tray.ContextMenuStrip = menu; mouseTray.ContextMenuStrip = menu; headphonesTray.ContextMenuStrip = menu;
         EnsureStartupEntry();
         timer.Tick += async (_, _) =>
@@ -118,7 +123,16 @@ public partial class MainWindow : Window
             }
             var logitechTask = Task.Run(() => LogitechBatteryReader.Read().ToList());
             var g435Task = Task.Run(() => G435BatteryReader.Read().ToList());
-            await Task.WhenAll(logitechTask, g435Task);
+            var acbTask = Task.Run(G435AcbBatteryReader.IsConnected);
+            await Task.WhenAll(logitechTask, g435Task, acbTask);
+            if (acbReceiverDetected != acbTask.Result)
+                TelemetryLog.Write("G435", $"0acb detected={acbTask.Result}");
+            if (acbReceiverDetected && !acbTask.Result)
+            {
+                manualHeadphones = null;
+                manualHeadphonesAt = null;
+            }
+            acbReceiverDetected = acbTask.Result;
             var logitechDevices = logitechTask.Result;
             foreach (var logitech in logitechDevices)
                 batteries.Add(new(logitech.Name, logitech.Percent, logitech.Charging));
@@ -143,15 +157,19 @@ public partial class MainWindow : Window
             if ((now - lastHistorySave).TotalMinutes >= 1) SaveHistory(now);
             headphones = lastHeadphones;
             mouse = lastMouse;
-            HeadphonesName.Text = "Logitech G435";
+            var showAcb = acbReceiverDetected && (lastFreshHeadphonesAt is null ||
+                now - lastFreshHeadphonesAt.Value > TimeSpan.FromMinutes(2));
+            HeadphonesName.Text = showAcb ? "Logitech G435 · 0ACB · ручной замер" : "Logitech G435";
             MouseName.Text = "Logitech G PRO X SUPERLIGHT";
-            HeadphonesLevel.Text = headphones is null ? "—" : $"{headphones.Percent}%";
+            HeadphonesLevel.Text = !showAcb && headphones is not null ? $"{headphones.Percent}%" :
+                manualHeadphones is null ? "—" : $"≈{manualHeadphones.Percent}%";
             MouseLevel.Text = mouse is null ? "—" : $"{mouse.Percent}%";
-            if (headphonesCharging)
+            if (headphonesCharging && !showAcb)
             {
                 HeadphonesLevel.Text = "На зарядке";
             }
-            HeadphonesState.Fill = headphones is null ? System.Windows.Media.Brushes.IndianRed : System.Windows.Media.Brushes.MediumSeaGreen;
+            HeadphonesState.Fill = !showAcb && headphones is null ?
+                System.Windows.Media.Brushes.IndianRed : System.Windows.Media.Brushes.MediumSeaGreen;
             MouseState.Fill = mouse is null ? System.Windows.Media.Brushes.IndianRed : System.Windows.Media.Brushes.MediumSeaGreen;
             tray.Text = $"Наушники: {headphones?.Percent.ToString() ?? "—"}% | Мышь: {mouse?.Percent.ToString() ?? "—"}%";
         }
@@ -358,6 +376,23 @@ public partial class MainWindow : Window
         };
         logsButton.Click += (_, _) => OpenLogsFolder();
         panel.Children.Add(logsButton);
+        var checkG435 = new System.Windows.Controls.Button
+        {
+            Content = "Проверить заряд G435 (0ACB)",
+            Style = (Style)FindResource("RoundButton"),
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
+            Margin = new Thickness(0, 10, 0, 0)
+        };
+        var manualStatus = new TextBlock
+        {
+            Text = ManualG435Status(),
+            Foreground = System.Windows.Media.Brushes.LightGray,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 5, 0, 0)
+        };
+        checkG435.Click += async (_, _) => await CheckManualG435Async(checkG435, manualStatus);
+        panel.Children.Add(checkG435);
+        panel.Children.Add(manualStatus);
         startupCheck.Checked += (_, _) => SetStartupEnabled(true); startupCheck.Unchecked += (_, _) => SetStartupEnabled(false);
         headphonesCheck.Checked += (_, _) => headphonesTray.Visible = true; headphonesCheck.Unchecked += (_, _) => headphonesTray.Visible = false;
         mouseCheck.Checked += (_, _) => mouseTray.Visible = true; mouseCheck.Unchecked += (_, _) => mouseTray.Visible = false;
@@ -418,6 +453,38 @@ public partial class MainWindow : Window
         settingsGrid.Children.Add(new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }); Content = settingsGrid;
         back.Click += (_, _) => Content = mainView;
     }
+    private string ManualG435Status() => manualHeadphonesAt is DateTime time
+        ? $"Ручной замер в {time:HH:mm}: ≈{manualHeadphones!.Percent}%. Проверка может прервать звук."
+        : "Проверка может на короткое время прервать звук и микрофон.";
+
+    private async Task CheckManualG435Async(System.Windows.Controls.Button button, TextBlock status)
+    {
+        if (checkingManualHeadphones) return;
+        checkingManualHeadphones = true;
+        button.IsEnabled = false;
+        status.Text = "Читаю заряд через приёмник 0ACB…";
+        try
+        {
+            var millivolts = await Task.Run(G435AcbBatteryReader.ReadMillivolts);
+            var percent = G435BatteryReader.VoltageToPercent(millivolts);
+            manualHeadphones = new("Logitech G435", percent);
+            manualHeadphonesAt = DateTime.Now;
+            TelemetryLog.Write("G435", $"0acb battery={millivolts}mV => {percent}%");
+            if (lastHeadphones is null) HeadphonesLevel.Text = $"≈{percent}%";
+            status.Text = ManualG435Status();
+        }
+        catch (Exception ex)
+        {
+            TelemetryLog.Write("G435", $"0acb failed {ex.GetType().Name}: {ex.Message}");
+            status.Text = ex.Message;
+        }
+        finally
+        {
+            button.IsEnabled = true;
+            checkingManualHeadphones = false;
+        }
+    }
+
     private void OpenLogsFolder()
     {
         try
@@ -564,11 +631,18 @@ public partial class MainWindow : Window
         var isMouse = name == "Мышь";
         var lastReading = isMouse ? lastFreshMouseAt : lastFreshHeadphonesAt;
         var stale = lastReading is null || DateTime.Now - lastReading.Value > TimeSpan.FromMinutes(2);
+        var acbMode = !isMouse && stale && acbReceiverDetected;
+        if (acbMode) battery = manualHeadphones;
         var charging = !stale && (battery?.Charging == true || (!isMouse && headphonesCharging));
         var stack = new System.Windows.Controls.StackPanel { Width = 134, VerticalAlignment = VerticalAlignment.Top };
         stack.Children.Add(new System.Windows.Controls.TextBlock { Text = name, Foreground = System.Windows.Media.Brushes.White, FontSize = 14, FontWeight = FontWeights.SemiBold });
         stack.Children.Add(new System.Windows.Controls.TextBlock { Text = charging ? "Заряжается" : battery is null ? "—" : $"{battery.Percent}%", Foreground = System.Windows.Media.Brushes.White, FontSize = charging ? 20 : 30, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 4, 0, 0) });
-        stack.Children.Add(new System.Windows.Controls.TextBlock { Text = charging ? "Прогноз после зарядки" : battery is null ? "Нет данных от устройства" : stale ? "Последний замер · нет связи" : FormatEstimate(history, battery, isMouse), Foreground = System.Windows.Media.Brushes.LightGray, FontSize = 11, Margin = new Thickness(0, 3, 0, 0), MaxHeight = 40, TextWrapping = TextWrapping.Wrap });
+        var detail = acbMode ? (manualHeadphonesAt is null ? "0ACB · проверка в настройках" :
+            $"Ручной замер в {manualHeadphonesAt:HH:mm}") :
+            charging ? "Прогноз после зарядки" :
+            battery is null ? "Нет данных от устройства" :
+            stale ? "Последний замер · нет связи" : FormatEstimate(history, battery, isMouse);
+        stack.Children.Add(new System.Windows.Controls.TextBlock { Text = detail, Foreground = System.Windows.Media.Brushes.LightGray, FontSize = 11, Margin = new Thickness(0, 3, 0, 0), MaxHeight = 40, TextWrapping = TextWrapping.Wrap });
         if (battery is not null && !charging) stack.Children.Add(CreateTrayScale(battery.Percent, selectedScaleStyle));
         trayCard.Child = new System.Windows.Controls.Border { Width = 160, Height = 160, Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(20, 30, 44)), BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(70, 90, 120)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12), Child = stack };
         var cursor = Forms.Cursor.Position; trayAnchor = cursor; trayCardDevice = name;
