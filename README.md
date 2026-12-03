@@ -2,7 +2,7 @@
 
 ChargeDock показывает заряд **Logitech G435** и **Logitech G PRO X SUPERLIGHT** в системном трее Windows 11.
 
-![Главное окно ChargeDock 1.0.78](docs/main-window.png)
+![Главное окно ChargeDock 1.0.79](docs/main-window.jpg)
 
 ## Скачать для Windows 11
 
@@ -18,7 +18,7 @@ ChargeDock показывает заряд **Logitech G435** и **Logitech G PRO
 - В меню значка доступны полный перезапуск ChargeDock и выход.
 - В настройках есть статистика для каждого устройства, отдельный сброс с подтверждением и ручная очистка истории старше 30 дней.
 
-![Настройки ChargeDock 1.0.78](docs/settings-window.png)
+![Настройки ChargeDock 1.0.79 с кнопкой открытия логов](docs/settings-window.jpg)
 
 ## Сборка из исходников
 

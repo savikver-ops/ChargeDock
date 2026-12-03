@@ -2,6 +2,25 @@
 
 Русская инструкция в обычном текстовом формате доступна в [INSTALL.txt](../INSTALL.txt).
 
+## Готовая сборка / Ready-to-run build
+
+[Скачайте ChargeDock 1.0.79 для Windows 11 x64](https://github.com/savikver-ops/ChargeDock/raw/refs/heads/main/downloads/ChargeDock-1.0.79-Windows-x64.zip), распакуйте архив целиком и запустите `HeadsetMouseBattery.exe`. Среда .NET уже включена. При первом запуске в новой папке история начнёт собираться с нуля.
+
+[Download ChargeDock 1.0.79 for Windows 11 x64](https://github.com/savikver-ops/ChargeDock/raw/refs/heads/main/downloads/ChargeDock-1.0.79-Windows-x64.zip), extract the whole archive and run `HeadsetMouseBattery.exe`. The .NET runtime is included. A fresh folder starts with an empty history.
+
+### Обновление / Updating
+
+Выйдите из ChargeDock через меню значка в трее, затем распакуйте новый архив в папку со старым EXE. Чтобы сохранить историю и журналы, оставьте папку `data` рядом с EXE.
+
+Exit ChargeDock from its tray menu, then extract the new archive into the folder containing the old EXE. Keep the `data` folder next to the executable to preserve history and logs.
+
+### Журналы / Logs
+
+В настройках нажмите **«Открыть папку с логами»**. Проводник откроет `data\telemetry`, где можно выбрать `App.log`, `G435.log` и `Mouse.log` для отправки вручную.
+
+In Settings, choose **«Открыть папку с логами»** (Open logs folder). File Explorer opens `data\telemetry`, where you can select the files to share manually.
+
+
 ## Сборка вручную / Manual build
 
 На Windows 11 x64 установите .NET SDK 10 и выполните команду в корне распакованного проекта.
