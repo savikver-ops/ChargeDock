@@ -6,7 +6,7 @@ namespace HeadsetMouseBattery;
 internal static class TelemetryLog
 {
     private static readonly object Gate = new();
-    private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "data", "telemetry");
+    internal static string Folder { get; } = Path.Combine(AppContext.BaseDirectory, "data", "telemetry");
 
     public static void Write(string device, string message)
     {

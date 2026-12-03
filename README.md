@@ -1,4 +1,4 @@
-# ChargeDock 1.0.78
+# ChargeDock 1.0.79
 
 ChargeDock показывает заряд **Logitech G435** и **Logitech G PRO X SUPERLIGHT** в системном трее Windows 11.
 
@@ -22,7 +22,11 @@ ChargeDock показывает заряд **Logitech G435** и **Logitech G PRO
 
 Подробные шаги и устранение неполадок есть в [инструкции](docs/INSTALL.md) и в текстовом файле [INSTALL.txt](INSTALL.txt).
 
-## Что изменилось в 1.0.78
+## Что изменилось в 1.0.79
+
+Кнопка **«Открыть папку с логами»** в настройках открывает Проводник. Файлы App.log, G435.log и Mouse.log можно выбрать и отправить вручную.
+
+## Как работает прогноз
 
 G435 через приёмник LIGHTSPEED `046D:0ADF` сообщает напряжение, из которого ChargeDock оценивает процент. Для прогноза приоритет имеют подходящие измерения за последние 90 минут. При нехватке свежих данных используются участки до 12 часов. Для мыши используется до 72 часов наблюдений. Длительные паузы исключаются. Опрос планируется раз в секунду, а новые показания появляются после ответа устройства.
 
@@ -32,7 +36,7 @@ G435 через приёмник LIGHTSPEED `046D:0ADF` сообщает нап�
 
 ChargeDock monitors **Logitech G435** (LIGHTSPEED receiver `046D:0ADF`) and **Logitech G PRO X SUPERLIGHT** on Windows 11. Hover over either tray icon for battery level, charging status and an estimated time range. Settings provide separate tray controls, background startup, four scale previews and per-device history management.
 
-Version 1.0.78 prioritizes the last 90 minutes of suitable G435 readings and falls back to up to 12 hours. The mouse estimate uses up to 72 hours of observations. Long gaps are excluded, and history stays local.
+In 1.0.79, the **Open logs folder** button in Settings opens File Explorer so you can share logs manually. The forecast prioritizes the last 90 minutes of suitable G435 readings and falls back to up to 12 hours. The mouse estimate uses up to 72 hours of observations. Long gaps are excluded, and history stays local.
 
 Download and extract the source ZIP, install the .NET 10 SDK for Windows x64, then run **Install-ChargeDock.bat**. See the [installation and troubleshooting guide](docs/INSTALL.md).
 

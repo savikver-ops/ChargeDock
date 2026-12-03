@@ -349,6 +349,15 @@ public partial class MainWindow : Window
         var headphonesCheck = new System.Windows.Controls.CheckBox { IsChecked = headphonesTray.Visible, HorizontalAlignment = System.Windows.HorizontalAlignment.Right, Style = (Style)FindResource("SwitchCheckBox") };
         var mouseCheck = new System.Windows.Controls.CheckBox { IsChecked = mouseTray.Visible, HorizontalAlignment = System.Windows.HorizontalAlignment.Right, Style = (Style)FindResource("SwitchCheckBox") };
         AddSettingsRow(panel, "Запускать ChargeDock с Windows", startupCheck); AddSettingsRow(panel, "Показывать наушники", headphonesCheck); AddSettingsRow(panel, "Показывать мышь", mouseCheck);
+        var logsButton = new System.Windows.Controls.Button
+        {
+            Content = "Открыть папку с логами",
+            Style = (Style)FindResource("RoundButton"),
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
+            Margin = new Thickness(0, 10, 0, 0)
+        };
+        logsButton.Click += (_, _) => OpenLogsFolder();
+        panel.Children.Add(logsButton);
         startupCheck.Checked += (_, _) => SetStartupEnabled(true); startupCheck.Unchecked += (_, _) => SetStartupEnabled(false);
         headphonesCheck.Checked += (_, _) => headphonesTray.Visible = true; headphonesCheck.Unchecked += (_, _) => headphonesTray.Visible = false;
         mouseCheck.Checked += (_, _) => mouseTray.Visible = true; mouseCheck.Unchecked += (_, _) => mouseTray.Visible = false;
@@ -409,6 +418,24 @@ public partial class MainWindow : Window
         settingsGrid.Children.Add(new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }); Content = settingsGrid;
         back.Click += (_, _) => Content = mainView;
     }
+    private void OpenLogsFolder()
+    {
+        try
+        {
+            Directory.CreateDirectory(TelemetryLog.Folder);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(TelemetryLog.Folder)
+            {
+                UseShellExecute = true,
+                Verb = "open"
+            })?.Dispose();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
+        {
+            System.Windows.MessageBox.Show(this, $"Не удалось открыть папку с логами. {ex.Message}",
+                "ChargeDock", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void ResetHistory(List<ChargeSample> history)
     {
         var deviceName = ReferenceEquals(history, headphonesHistory) ? "наушников" : "мыши";
