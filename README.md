@@ -4,6 +4,12 @@ ChargeDock показывает заряд **Logitech G435** и **Logitech G PRO
 
 ![Главное окно ChargeDock 1.0.78](docs/main-window.png)
 
+## Скачать для Windows 11
+
+**[Скачать готовый ChargeDock 1.0.79 для Windows x64](https://github.com/savikver-ops/ChargeDock/raw/refs/heads/main/downloads/ChargeDock-1.0.79-Windows-x64.zip)**
+
+Распакуйте ZIP целиком и запустите `HeadsetMouseBattery.exe`. .NET включён в сборку. При первом запуске в новой папке история начнёт собираться с нуля. Для обновления выйдите из ChargeDock через меню трея и распакуйте архив поверх файлов в папке, где лежит старый EXE. Сохраните папку `data`, чтобы перенести историю и настройки, которые хранятся в ней.
+
 ## Возможности
 
 - Два значка устройств в трее с независимыми переключателями видимости.
@@ -14,7 +20,7 @@ ChargeDock показывает заряд **Logitech G435** и **Logitech G PRO
 
 ![Настройки ChargeDock 1.0.78](docs/settings-window.png)
 
-## Установка
+## Сборка из исходников
 
 1. Скачайте проект через **Code → Download ZIP** и распакуйте в постоянную папку.
 2. Установите [.NET SDK 10 для Windows x64](https://dotnet.microsoft.com/download/dotnet/10.0).
@@ -38,7 +44,7 @@ ChargeDock monitors **Logitech G435** (LIGHTSPEED receiver `046D:0ADF`) and **Lo
 
 In 1.0.79, the **Open logs folder** button in Settings opens File Explorer so you can share logs manually. The forecast prioritizes the last 90 minutes of suitable G435 readings and falls back to up to 12 hours. The mouse estimate uses up to 72 hours of observations. Long gaps are excluded, and history stays local.
 
-Download and extract the source ZIP, install the .NET 10 SDK for Windows x64, then run **Install-ChargeDock.bat**. See the [installation and troubleshooting guide](docs/INSTALL.md).
+For the ready-to-run Windows x64 build, use the download link above. For a source build, download and extract the source ZIP, install the .NET 10 SDK for Windows x64, then run **Install-ChargeDock.bat**. See the [installation and troubleshooting guide](docs/INSTALL.md).
 
 ## Лицензия
 
